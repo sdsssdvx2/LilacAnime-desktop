@@ -102,6 +102,7 @@ jobs:
             companion/dist/LilacCompanion-Setup-1.0.2.exe
             companion/dist/LilacCompanion-Setup-1.0.2.exe.sha256
           if-no-files-found: error
+          retention-days: 7
       - name: Publish durable GitHub Release assets
         shell: pwsh
         working-directory: ${{ github.workspace }}
