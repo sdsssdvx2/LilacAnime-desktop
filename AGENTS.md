@@ -20,6 +20,7 @@
   - `companion-integration.yml` — 같은 경로 push·수동. 원본 저장소 `main` 을 받아 앱을 띄우고 CDP 연결을 점검. 배포 없음.
   - `companion-feature-gates.yml` — `companion-dynamic-sources-20261105` 브랜치에만 있음. PR(`companion/**`)·수동. 빌드·테스트만(`permissions: contents: read`).
 - 그 밖에 `libmpv-*` 브랜치의 워크플로들이 `libmpv-r2k-v0.5.54-r*` 같은 프리릴리스를 이 포크에 만들었다(릴리스 목록 API). 이 브랜치들은 실험용으로 보이며 지금 운영 중인지는 확인 못 함.
+- **실제 사용 중인 Companion은 GitHub를 거치지 않는다(2026-12-12 확인).** 주인 PC에서 도는 판은 1.5.x(2026-12-10 설치)이고, 이 저장소 `companion-mvp`의 `companion/package.json`은 아직 1.0.2, 릴리스 `lilac-companion-v1.0.2`도 그 판이라 **쓰이지 않는다.** 1.5.x 원본은 이 저장소 밖(주인 PC의 별도 작업 폴더, git 아님)에서 빌드·설치하고, 판마다 설치 기록과 되돌리기 줄을 그쪽 기록에 남긴다. LilacAnime 앱 자체는 원본(whispelyn-byte) 릴리스로 자동 업데이트된다. 그래서 **이 저장소 `main`·`companion-mvp` 병합은 실제 사용 환경에 아무것도 반영하지 않는다.**
 - 루트의 `AGENTS.md` 만 바꾸는 커밋은 `main`(태그 아님)이나 `companion-mvp`(경로 필터 `companion/**` 밖)에 병합돼도 위 워크플로를 자동으로 돌리지 않는다.
 
 ## 3. 로컬에서 시험 돌리는 명령
@@ -64,7 +65,7 @@ npm run build:win    # pkg 로 dist/LilacCompanion.exe
 
 ## 5. 되돌리는 방법
 
-- 롤백 전용 스크립트나 워크플로는 확인 못 함.
+- 롤백 전용 워크플로는 없다. 실제 사용 중인 Companion 되돌리기는 저장소 밖 설치 스크립트의 되돌리기 옵션(바로 앞 판 백업으로 교체, 라일락이 꺼진 때)으로 한다 — 이 저장소에서는 할 수 없다.
 - 코드: `git revert <커밋>` 후 PR로 병합. `main` 은 push만으로 빌드가 돌지 않으므로 되돌린 버전을 릴리스하려면 새 `v*` 태그가 필요(`build.yml`).
 - Companion 릴리스: `companion-mvp` 에서 `companion/**` 를 되돌리는 revert 커밋을 push하면 `companion-build.yml` 이 다시 빌드해 같은 릴리스 `lilac-companion-v1.0.2` 자산을 덮어쓴다. 또는 원하는 ref로 `companion-build.yml` 을 수동 실행.
 - 포크 릴리스는 앱 자동 업데이트에 쓰이지 않으므로(`electron/updater.cjs`), 사용자에게 배포된 앱 버전을 되돌리는 방법은 이 포크에서 확인 못 함.
@@ -94,3 +95,10 @@ npm run build:win    # pkg 로 dist/LilacCompanion.exe
 - Companion 기본 자막 폴더가 `D:\Utility\자막` 으로 적혀 있다(`companion/README.md`; `LILAC_SUBTITLE_ROOT` 로 바꿀 수 있음).
 - 열린 PR #1: `companion-dynamic-sources-20261105` → `companion-mvp`.
 - 원본 저장소와 `main` 이 얼마나 차이 나는지는 확인 못 함(이 세션에서 원본 저장소 API 접근 불가).
+
+## 8. 사람 손이 남는 곳
+
+- **원본이 둘로 갈라짐**: 실제 판(1.5.x)은 저장소 밖에만 있다. GitHub를 진짜 원본으로 삼으려면 그 소스를 `companion-mvp`의 `companion/`로 옮기고 `companion-build.yml`의 고정 버전 1.0.2·스모크 검사 문자열을 함께 바꾸는 결정·작업이 사람 몫이다(그 전엔 `companion-mvp`에 push하면 1.0.2 릴리스만 덮어쓴다).
+- **새 판 설치 시점**: 설치는 라일락이 꺼져 있을 때만 한다. 켜 둔 동안은 기다린다.
+- **실제로 쓰는지**: 2026-11 초 뒤로 주인이 라일락으로 영상을 본 기록이 없다. 기능을 더 늘릴지는 사람이 정한다.
+- **번역 키·요금**: 앱 번역 키는 사용자가 앱 설정에 넣는다. 유료 공급자 키로 시험하지 말 것.
